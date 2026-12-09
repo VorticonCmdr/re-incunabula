@@ -16,16 +16,16 @@ dates are lost.
 | `SCRIBE2.EXE` | 17,664 | `84580cae839bee42bdc117d419874222b1fd430b1c609578742d3058d02cacd5` | Has the prompts "(C)ontinue, (S)ave" and "(C)ontinue or (Q)uit?" |
 | `TRADES.EXE` | 15,872 | `c1941e33fbcdd9373d88b282d14c3af79d7c62b97ad29646fb48fc34fbcf0fdb` | |
 
-## Data (formats not yet analysed)
+## Data (see [formats.md](formats.md))
 
-| File | Size |
-|---|---:|
-| `INCU.PIC` | 16,512 (probably a BSAVE'd CGA screen: 16,384 + header) |
-| `MAP2.GBL` | 16,512 (same size as `INCU.PIC`) |
-| `MAP2.VAL` | 2,304 |
-| `MAP21.HEX` … `MAP24.HEX` | 12,928 each |
-| `HEXGRID1.SHP` | 5,632 |
-| `WINNER.BLD` | 2,048 |
+| File | Size | Format |
+|---|---:|---|
+| `INCU.PIC` | 16,512 | BSAVE CGA screen: title picture |
+| `MAP2.GBL` | 16,512 | BSAVE CGA screen: global map |
+| `MAP21.HEX` … `MAP24.HEX` | 12,928 each | six 160×48 GET strips: one quadrant of the 640×288 tactical map |
+| `HEXGRID1.SHP` | 5,632 | 160×48 GET array as decimal text: hex grid tile |
+| `MAP2.VAL` | 2,304 | text: ZAUMULOR scenario (names, cities, 20×12 terrain) |
+| `WINNER.BLD` | 2,048 | BSAVE 40×25 text screen |
 
 ## Other
 

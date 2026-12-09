@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Incunabula · Asset Viewer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2355FFFF' d='M8 1l6 3.5v7L8 15l-6-3.5v-7z'/%3E%3Cpath fill='%23FF55FF' d='M8 5l3 1.75v3.5L8 12l-3-1.75v-3.5z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app" class="app" data-loading>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <span class="brand-title" id="brandTitle">INCUNABULA</span>
+          <span class="brand-sub">Avalon Hill · 1984 · asset viewer</span>
+        </div>
+      </div>
+      <button class="search" id="openPalette" title="Search assets, strings and tunes (⌘K)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <span>Search assets, strings, tunes…</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <label class="volume" title="Volume">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path d="M11.5 5.5a3.5 3.5 0 010 5" class="stroke"/></svg>
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5" aria-label="Volume" />
+        </label>
+        <button class="icon-btn" id="toggleCrt" aria-pressed="false" title="CRT effect (C)">CRT</button>
+        <button class="icon-btn" id="toggleAspect" aria-pressed="true" title="Correct the 4:3 pixel aspect ratio (A)">4:3</button>
+        <button class="icon-btn" id="toggleInspector" aria-pressed="true" title="Show or hide the inspector (I)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M10 3v10"/></svg>
+        </button>
+        <button class="icon-btn" id="openHelp" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </header>
+
+    <nav class="sidebar" id="sidebar" aria-label="Assets"></nav>
+
+    <main class="stage-wrap">
+      <div class="stage-head">
+        <div class="crumbs" id="crumbs"></div>
+        <div class="tabs" id="tabs" role="tablist"></div>
+      </div>
+      <div class="toolbar" id="toolbar"></div>
+      <section class="stage" id="stage" tabindex="-1"></section>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
+
+    <footer class="statusbar">
+      <span id="status" class="status-main">Loading assets…</span>
+      <span class="status-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd> assets</span>
+        <span><kbd>←</kbd><kbd>→</kbd> views</span>
+        <span><kbd>Space</kbd> play</span>
+        <span><kbd>?</kbd> help</span>
+      </span>
+    </footer>
+  </div>
+
+  <div class="overlay" id="palette" hidden>
+    <div class="palette" role="dialog" aria-label="Search">
+      <input id="paletteInput" placeholder="Search files, strings, tunes, terrain…" autocomplete="off" spellcheck="false" />
+      <ul id="paletteList" role="listbox"></ul>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="help" hidden>
+    <div class="help" role="dialog" aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <div class="help-grid">
+        <div><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>J</kbd> <kbd>K</kbd></div><div>Previous / next asset</div>
+        <div><kbd>←</kbd> <kbd>→</kbd></div><div>Switch view (image, hex, strings…)</div>
+        <div><kbd>⌘K</kbd> / <kbd>/</kbd></div><div>Search everything</div>
+        <div><kbd>Space</kbd></div><div>Play / stop the current tune</div>
+        <div><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></div><div>Zoom in / out / fit</div>
+        <div><kbd>1</kbd>–<kbd>4</kbd></div><div>Palette preset</div>
+        <div><kbd>B</kbd></div><div>Cycle the background (sea) colour</div>
+        <div><kbd>G</kbd> <kbd>T</kbd> <kbd>L</kbd></div><div>Map: hex grid / terrain / cities</div>
+        <div><kbd>C</kbd></div><div>CRT effect</div>
+        <div><kbd>A</kbd></div><div>4:3 aspect correction</div>
+        <div><kbd>I</kbd></div><div>Inspector</div>
+        <div><kbd>E</kbd></div><div>Export PNG</div>
+        <div><kbd>H</kbd></div><div>Open the hex view at the cursor</div>
+      </div>
+      <p class="help-note">Drag to pan, scroll to zoom. Hover any pixel to see its colour index and the exact byte in the file.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -7,7 +7,8 @@ by The Avalon Hill Game Company.
 
 | Path | Contents |
 |---|---|
-| `game/` | The game files as found (repackaged 1996-12-24, so all file dates show that day) |
+| `game/` | **Not included — bring your own.** Put your copy of the original game files here (the release studied was repackaged 1996-12-24, so all file dates show that day). Ignored by git. |
+| `game.html`, `js/`, `css/` | Faithful JavaScript reimplementation of the whole game. It loads the original data files at runtime: from `game/` if present, otherwise it asks you to drop/pick them (loose, folder, or `.zip`) and remembers them in the browser |
 | `docs/` | Research notes (this folder) |
 | `tools/` | Scripts used for the analysis (`tools/bascom/`: decompiler and verifier) |
 | `reconstruction/` | Reconstructed BASIC source of the seven programs, see [decompiling.md](decompiling.md) |

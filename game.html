@@ -12,13 +12,14 @@
   <div id="stage">
     <canvas id="screen" width="320" height="200"></canvas>
     <div id="msg"><div><div class="big">INCUNABULA</div>
-      Loading the original game files…<small>If this hangs, serve the folder over HTTP (e.g. <kbd>npm run dev</kbd>) rather than opening from disk.</small></div></div>
+      Looking for the original game files…<small>If this hangs, serve the folder over HTTP rather than opening it from disk.</small></div></div>
   </div>
   <div id="bar">
     <label>Scale <select id="scale"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select></label>
     <label><input type="checkbox" id="sound" checked> Sound</label>
     <label>Speed <select id="speed"><option value="1">normal</option><option value="0.4">fast</option><option value="2.5">slow</option></select></label>
     <button id="restart">Restart</button>
+    <button id="forget" title="Remove the game files remembered by this browser">Forget files</button>
   </div>
   <div id="keys">
     <b>Menus/prompts:</b> type the letter or number shown. &nbsp;<b>Enter</b> = &#x23ce;. &nbsp;

@@ -33,13 +33,94 @@ function parseVal(bytes){ const lines=dosText(bytes).split('\n'); const nums=l=>
 const GAMEFILES = ['MAP2.VAL','MAP2.GBL','MAP21.HEX','MAP22.HEX','MAP23.HEX','MAP24.HEX','HEXGRID1.SHP','INCU.PIC','WINNER.BLD'];
 const G = {}; // parsed game data
 
-async function loadFiles(){
-  const raw = {};
+// ---- Bring your own game -----------------------------------------------------------------
+// The original files are not distributed with this page. They are taken from, in order:
+//  1. a local game/ folder next to game.html (when you serve your own copy),
+//  2. the copy remembered in this browser (IndexedDB) from an earlier visit,
+//  3. files you provide: drop or pick the game's files, its folder, or a .zip of it.
+const IDB_NAME='incunabula-byog', IDB_STORE='files';
+function idb(mode, fn){
+  return new Promise((res,rej)=>{
+    const rq=indexedDB.open(IDB_NAME,1);
+    rq.onupgradeneeded=()=>rq.result.createObjectStore(IDB_STORE);
+    rq.onerror=()=>rej(rq.error);
+    rq.onsuccess=()=>{ const db=rq.result, tx=db.transaction(IDB_STORE,mode), st=tx.objectStore(IDB_STORE);
+      const r=fn(st); tx.oncomplete=()=>{ db.close(); res(r&&r.result); }; tx.onerror=()=>{ db.close(); rej(tx.error); }; };
+  });
+}
+const cacheGet   = ()=>idb('readonly',  st=>st.get('raw')).catch(()=>null);
+const cachePut   = raw=>idb('readwrite', st=>st.put(raw,'raw')).catch(()=>{});
+const cacheClear = ()=>idb('readwrite', st=>st.delete('raw')).catch(()=>{});
+const missingFiles = raw=>GAMEFILES.filter(f=>!raw[f]);
+
+async function fetchLocal(){
+  const raw={};
   for (const f of GAMEFILES){
-    const resp = await fetch('game/'+f);
-    if (!resp.ok) throw new Error('fetch '+f+' -> '+resp.status);
-    raw[f] = new Uint8Array(await resp.arrayBuffer());
+    try { const r=await fetch('game/'+f); if (r.ok) raw[f]=new Uint8Array(await r.arrayBuffer()); } catch(e){}
   }
+  return raw;
+}
+
+// Minimal ZIP reader (stored + deflate) using the browser's DecompressionStream.
+async function unzip(bytes, add){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let eocd=-1; for (let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--) if (dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  if (eocd<0) throw new Error('not a ZIP file');
+  let p=dv.getUint32(eocd+16,true); const n=dv.getUint16(eocd+10,true);
+  for (let k=0;k<n;k++){
+    if (dv.getUint32(p,true)!==0x02014b50) throw new Error('bad ZIP directory');
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true),
+          nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true),
+          loff=dv.getUint32(p+42,true), name=new TextDecoder().decode(bytes.subarray(p+46,p+46+nlen));
+    p+=46+nlen+elen+clen;
+    const base=name.split('/').pop().toUpperCase();
+    if (!GAMEFILES.includes(base) && !base.endsWith('.ZIP')) continue;
+    const start=loff+30+dv.getUint16(loff+26,true)+dv.getUint16(loff+28,true), data=bytes.subarray(start,start+csize);
+    let out;
+    if (method===0) out=data.slice();
+    else if (method===8) out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else continue;
+    await addFile(base,out,add);
+  }
+}
+async function addFile(name, bytes, add){
+  const base=name.split(/[\\/]/).pop().toUpperCase();
+  if (GAMEFILES.includes(base)) add(base,bytes);
+  else if (base.endsWith('.ZIP')) await unzip(bytes,add);
+}
+
+// Collect files from a list of File objects and/or drag-and-drop folder entries.
+async function collectFiles(files, entries){
+  const raw={};
+  const add=(n,b)=>{ raw[n]=b; };
+  const readEntry=e=>new Promise(res=>{
+    if (e.isFile) e.file(async f=>{ await addFile(f.name,new Uint8Array(await f.arrayBuffer()),add); res(); },()=>res());
+    else if (e.isDirectory){ const rd=e.createReader(), all=[];
+      const more=()=>rd.readEntries(async es=>{ if(es.length){ all.push(...es); more(); } else { for(const x of all) await readEntry(x); res(); } },()=>res());
+      more(); }
+    else res();
+  });
+  if (entries && entries.length) for (const e of entries) await readEntry(e);
+  else for (const f of files) await addFile(f.name,new Uint8Array(await f.arrayBuffer()),add);
+  return raw;
+}
+
+// askFiles(missing) is supplied by main.js: it shows the drop/pick UI and resolves with raw files.
+async function obtainFiles(askFiles){
+  let raw=await fetchLocal();
+  if (!missingFiles(raw).length) return raw;
+  const cached=await cacheGet();
+  if (cached && !missingFiles(cached).length) return cached;
+  let have={};
+  for(;;){
+    const got=await askFiles(missingFiles(have));
+    Object.assign(have,got);
+    if (!missingFiles(have).length){ const keep={}; for(const f of GAMEFILES) keep[f]=have[f]; await cachePut(keep); return keep; }
+  }
+}
+
+async function loadFiles(askFiles){
+  const raw = await obtainFiles(askFiles);
   G.val = parseVal(raw['MAP2.VAL']);
   G.gbl = decodeCga(parseBsave(raw['MAP2.GBL']).data);      // 320x200 indexed (global map)
   G.incu = decodeCga(parseBsave(raw['INCU.PIC']).data);     // title screen

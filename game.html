@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incunabula (Avalon Hill, 1984)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <h1>I N C U N A B U L A &nbsp;·&nbsp; Avalon Hill, 1984 &nbsp;·&nbsp; JavaScript reimplementation</h1>
+  <div id="stage">
+    <canvas id="screen" width="320" height="200"></canvas>
+    <div id="msg"><div><div class="big">INCUNABULA</div>
+      Loading the original game files…<small>If this hangs, serve the folder over HTTP (e.g. <kbd>npm run dev</kbd>) rather than opening from disk.</small></div></div>
+  </div>
+  <div id="bar">
+    <label>Scale <select id="scale"><option value="2">2×</option><option value="3" selected>3×</option><option value="4">4×</option></select></label>
+    <label><input type="checkbox" id="sound" checked> Sound</label>
+    <label>Speed <select id="speed"><option value="1">normal</option><option value="0.4">fast</option><option value="2.5">slow</option></select></label>
+    <button id="restart">Restart</button>
+  </div>
+  <div id="keys">
+    <b>Menus/prompts:</b> type the letter or number shown. &nbsp;<b>Enter</b> = &#x23ce;. &nbsp;
+    <b>Tactical map (Imperium):</b> <kbd>1</kbd>–<kbd>9</kbd> move cursor (keypad layout, 5=centre),
+    <kbd>0</kbd>/<kbd>Ins</kbd> give token orders, <kbd>G</kbd>lobal / <kbd>T</kbd>actical map,
+    <kbd>F</kbd>leet, <kbd>P</kbd>op, <kbd>H</kbd>elp, <kbd>Q</kbd>uit turn. In the order pad <kbd>0</kbd> ends.
+  </div>
+</div>
+
+<!-- Engine (classic scripts, loaded in dependency order; all share one global scope,
+     exactly as the original single inline <script> did). -->
+<script src="js/data.js"></script>        <!-- CP437 font + CGA palette -->
+<script src="js/basic.js"></script>       <!-- GW-BASIC RNG + numeric helpers -->
+<script src="js/display.js"></script>     <!-- CGA SCREEN 0/1 surface -->
+<script src="js/input.js"></script>       <!-- keyboard -->
+<script src="js/sound.js"></script>       <!-- PC-speaker SOUND/PLAY + speed -->
+<script src="js/files.js"></script>       <!-- original-file parsers + loader -->
+<script src="js/state.js"></script>       <!-- CHAIN COMMON state -->
+<script src="js/io.js"></script>          <!-- BASIC I/O helpers, PROG registry, save/restore -->
+<!-- The seven chained programs -->
+<script src="js/prog-incint.js"></script>
+<script src="js/prog-trades.js"></script>
+<script src="js/prog-scribe.js"></script>
+<script src="js/prog-scribe2.js"></script>
+<script src="js/prog-impeval.js"></script>
+<script src="js/prog-imperium.js"></script>
+<script src="js/prog-ibattle.js"></script>
+<script src="js/main.js"></script>        <!-- boot + driver loop -->
+</body>
+</html>

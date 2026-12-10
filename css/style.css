@@ -1,0 +1,25 @@
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0a0a0c; color: #c8c8d0;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  #wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 14px; box-sizing: border-box; }
+  h1 { font-size: 14px; letter-spacing: 2px; color: #8a8aa0; margin: 2px 0 0; font-weight: 600; }
+  #stage { position: relative; background: #000; border: 1px solid #23232e; border-radius: 4px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6); image-rendering: pixelated; }
+  canvas { display: block; image-rendering: pixelated; background: #000; }
+  #keys { font-size: 11px; color: #70708a; max-width: 760px; text-align: center; line-height: 1.5; }
+  #keys b { color: #b8b8d0; }
+  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 12px; }
+  button { background: #1a1a22; color: #c8c8d0; border: 1px solid #33333f; border-radius: 4px;
+    padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  button:hover { background: #26263040; border-color: #4a4a5a; }
+  label { color: #80809a; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(4,4,8,.92); color: #d0d0e0; font-size: 13px; text-align: center; padding: 24px;
+    box-sizing: border-box; line-height: 1.7; }
+  #msg.hide { display: none; }
+  #msg .big { font-size: 20px; letter-spacing: 3px; color: #f0c050; margin-bottom: 14px; }
+  #msg small { color: #80809a; display: block; margin-top: 12px; }
+  kbd { background:#23232e; border:1px solid #3a3a48; border-bottom-width:2px; border-radius:3px;
+    padding:0 4px; font-size:11px; color:#d0d0e0; }
+  a { color:#7aa2ff; }
